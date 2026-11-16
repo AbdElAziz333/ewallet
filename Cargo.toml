@@ -1,0 +1,9 @@
+[workspace]
+resolver = "3"
+members = [
+    "backend/gateway",
+    "backend/auth",
+    "backend/fiat",
+    "backend/indexer",
+    "backend/ledger"
+]
