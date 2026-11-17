@@ -26,6 +26,17 @@ cargo_run_indexer:
 cargo_run_ledger:
 	cargo run -p ledger
 
+# SQLx Migrate
+migrate_auth_table:
+	sqlx migrate run --database-url postgres://aziz:aziz333@localhost:5432/auth?sslmode=disable --source ./backend/migrations/auth/
+migrate_fiat_table:
+	sqlx migrate run --database-url postgres://aziz:aziz333@localhost:5432/fiat?sslmode=disable --source ./backend/migrations/fiat/
+migrate_indexer_table:
+	sqlx migrate run --database-url postgres://aziz:aziz333@localhost:5432/indexer?sslmode=disable --source ./backend/migrations/indexer/
+migrate_ledger_table:
+	sqlx migrate run --database-url postgres://aziz:aziz333@localhost:5432/ledger?sslmode=disable --source ./backend/migrations/ledger/
+run_all_migrations: migrate_auth_table migrate_fiat_table migrate_indexer_table migrate_ledger_table
+
 # Docker
 
 # Docker Build
