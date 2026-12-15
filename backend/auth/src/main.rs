@@ -2,7 +2,8 @@ use axum::{Router, response::IntoResponse, routing::get};
 use sqlx::{postgres::PgPoolOptions};
  
 use crate::{config::Config};
-    
+
+mod auth;
 mod user;
 mod config;
 mod error;
