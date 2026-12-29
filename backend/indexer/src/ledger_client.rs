@@ -34,8 +34,6 @@ impl LedgerClient {
             .http
             .post(format!("{}{}", self.base_url, path))
             .header("x-internal-token", &self.token)
-            // error: no method named `json` found for struct `RequestBuilder` in the current scope
-            // method not found in `RequestBuilder`
             .json(&body)
             .send()
             .await?;

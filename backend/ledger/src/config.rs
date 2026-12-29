@@ -12,7 +12,12 @@ pub struct ServerConfig {
 
 #[derive(Clone)]
 pub struct PostgresConfig {
-    pub url: String,
+    pub host: String,
+    pub port: u16,
+    pub user: String,
+    pub password: String,
+    pub db: String,
+    pub sslmode: String,
 }
 
 impl Config {
@@ -23,7 +28,12 @@ impl Config {
                 port: std::env::var("APP_PORT").unwrap_or_else(|_| "8084".into()),
             },
             postgres: PostgresConfig {
-                url: std::env::var("POSTGRES_URL").expect("POSTGRES_URL must be set"),
+                host: std::env::var("POSTGRES_HOST").expect("POSTGRES_HOST must be set"),
+                port: std::env::var("POSTGRES_PORT").expect("POSTGRES_PORT must be set").trim().parse::<u16>().expect("POSTGRES_PORT must be a valid u16"),
+                user: std::env::var("POSTGRES_USER").expect("POSTGRES_USER must be set"),
+                password: std::env::var("POSTGRES_PASSWORD").expect("POSTGRES_PASSWORD must be set"),
+                db: String::from("ledger"),
+                sslmode: std::env::var("POSTGRES_SSLMODE").expect("POSTGRES_SSLMODE must be set"),
             },
         }
     }

@@ -7,9 +7,11 @@ pub fn verify(secret: &str, body: &[u8], signature_hex: &str) -> bool {
     let Ok(sig) = hex::decode(signature_hex.trim()) else {
         return false;
     };
+    
     let Ok(mut mac) = Hmac::<Sha256>::new_from_slice(secret.as_bytes()) else {
         return false;
     };
+
     mac.update(body);
     mac.verify_slice(&sig).is_ok()
 }

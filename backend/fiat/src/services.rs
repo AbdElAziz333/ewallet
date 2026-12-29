@@ -3,7 +3,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::{
-    dtos::{CreateDepositRequest, DepositResponse, MockWebhookEvent, WebhookStatus},
+    models::{CreateDepositRequest, DepositResponse, MockWebhookEvent, WebhookStatus},
     error::AppError,
     models::{PROVIDER_MOCK, STATUS_PENDING},
     repositories as repo,
@@ -58,6 +58,7 @@ pub async fn create_deposit(
             .await?
             .ok_or(AppError::NotFound)?,
     };
+    
     Ok(row.into())
 }
 
@@ -67,7 +68,7 @@ pub async fn create_deposit(
 /// If the ledger is down we return an error, the provider retries, and the ledger's
 /// reference_id (`fiat-deposit:<id>`) guarantees the money is credited only once.
 pub async fn handle_webhook(state: &AppState, event: MockWebhookEvent) -> Result<(), AppError> {
-    let mut conn = state.pool.acquire().await?;
+    let mut conn = state.postgres.acquire().await?;
 
     let deposit = repo::find_by_external_id(&mut conn, PROVIDER_MOCK, &event.external_provider_id)
         .await?
@@ -97,7 +98,7 @@ pub async fn handle_webhook(state: &AppState, event: MockWebhookEvent) -> Result
                 )
                 .await?;
 
-            let mut conn = state.pool.acquire().await?;
+            let mut conn = state.postgres.acquire().await?;
             repo::mark_succeeded(&mut conn, deposit.id, ledger_tx_id).await?;
         }
     }

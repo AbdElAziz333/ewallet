@@ -31,6 +31,7 @@ impl From<sqlx::Error> for AppError {
                 return AppError::Conflict("email already in use".into());
             }
         }
+        
         AppError::Db(e)
     }
 }
@@ -51,5 +52,11 @@ impl IntoResponse for AppError {
         }
 
         (status, Json(json!({ "error": self.to_string() }))).into_response()
+    }
+}
+
+impl From<validator::ValidationErrors> for AppError {
+    fn from(value: validator::ValidationErrors) -> Self {
+        AppError::Validation(value.to_string())
     }
 }

@@ -1,14 +1,21 @@
 use axum::{
-    body::Bytes,
-    extract::{Query, State},
-    http::{HeaderMap, StatusCode},
-    Json,
+    Json, Router, body::Bytes, extract::{Query, State}, http::{HeaderMap, StatusCode}, routing::{get, post},
 };
 
 use crate::{
-    dtos::*, error::AppError, extractors::UserId, repositories as repo, services, signature,
+    models::*, error::AppError, extractors::UserId, repositories as repo, services, signature,
     state::AppState,
 };
+
+pub fn routes() -> Router<AppState> {
+    Router::new()
+        .route("/health", get(health))
+        // public: gateway verifies the JWT and sets X-User-Id
+        .route("/fiat/deposits", post(create_deposit).get(list_deposits))
+        
+        // webhook: no JWT, verified by HMAC signature instead
+        .route("/webhooks/mock", post(mock_webhook))
+}
 
 pub async fn health() -> &'static str {
     "service up"
@@ -24,7 +31,7 @@ pub async fn create_deposit(
         .get("idempotency-key")
         .and_then(|v| v.to_str().ok())
         .ok_or_else(|| AppError::Validation("Idempotency-Key header is required".into()))?;
-    let res = services::create_deposit(&s.pool, user_id, key, req).await?;
+    let res = services::create_deposit(&s.postgres, user_id, key, req).await?;
     Ok((StatusCode::CREATED, Json(res)))
 }
 
@@ -33,7 +40,7 @@ pub async fn list_deposits(
     UserId(user_id): UserId,
     Query(q): Query<ListDepositsQuery>,
 ) -> Result<Json<Vec<DepositResponse>>, AppError> {
-    let mut conn = s.pool.acquire().await?;
+    let mut conn = s.postgres.acquire().await?;
     let limit = q.limit.unwrap_or(50).clamp(1, 100);
     let rows = repo::list_deposits(&mut conn, user_id, q.before, limit).await?;
     Ok(Json(rows.into_iter().map(Into::into).collect()))

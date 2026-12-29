@@ -6,7 +6,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::{
-    dtos::{AccountResponse, PostTransactionRequest, EntryRequest, TransactionResponse, TransferRequest},
+    models::{AccountResponse, PostTransactionRequest, EntryRequest, TransactionResponse, TransferRequest},
     error::AppError,
     models::{EntryType, USER_WALLET},
     repositories as repo,

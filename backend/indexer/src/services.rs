@@ -1,7 +1,7 @@
 use uuid::Uuid;
 
 use crate::{
-    dtos::AddressResponse,
+    models::AddressResponse,
     error::AppError,
     repositories as repo,
     state::{AppState, CHAIN_ETHEREUM},
@@ -10,7 +10,7 @@ use crate::{
 
 /// Get-or-create the user's deposit address.
 pub async fn get_or_create_address(state: &AppState, user_id: Uuid) -> Result<AddressResponse, AppError> {
-    let mut conn = state.pool.acquire().await?;
+    let mut conn = state.postgres.acquire().await?;
 
     if let Some(a) = repo::find_address(&mut conn, user_id, CHAIN_ETHEREUM).await? {
         return Ok(a.into());

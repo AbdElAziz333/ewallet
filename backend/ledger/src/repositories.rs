@@ -6,8 +6,7 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 use crate::{
-    dtos::{AccountResponse, EntryResponse},
-    models::{Currency, LockedAccount, Transaction, USER_WALLET},
+    models::{Currency, LockedAccount, Transaction, AccountResponse, EntryResponse, USER_WALLET},
 };
 
 pub async fn list_currencies(conn: &mut PgConnection) -> sqlx::Result<Vec<Currency>> {

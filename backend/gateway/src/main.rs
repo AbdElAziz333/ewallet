@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use axum::{routing::get, Router};
 
 use crate::{auth::Jwt, config::Config, proxy::ProxyState};
@@ -9,6 +11,10 @@ mod proxy;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    if Path::new("backend/.env").exists() {
+        dotenvy::from_path("backend/.env").ok();
+    }
+
     dotenvy::dotenv().ok();
     tracing_subscriber::fmt::init();
     let config = Config::from_env();
@@ -25,9 +31,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .fallback(proxy::proxy_handler)
         .with_state(state);
 
-    let addr = format!("0.0.0.0:{}", config.port);
+    let addr = format!("0.0.0.0:{}", config.server.port);
     let listener = tokio::net::TcpListener::bind(&addr).await?;
-    tracing::info!("gateway listening on {addr}");
+    tracing::info!("{} listening on {addr}", config.server.name);
     axum::serve(listener, app).await?;
     Ok(())
 }

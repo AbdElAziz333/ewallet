@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use bigdecimal::BigDecimal;
-use sqlx::PgConnection;
+use sqlx::{AssertSqlSafe, PgConnection};
 use uuid::Uuid;
 
 use crate::models::FiatTransaction;
@@ -18,13 +18,15 @@ pub async fn insert_deposit(
     amount: &BigDecimal,
     currency: &str,
 ) -> sqlx::Result<Option<FiatTransaction>> {
-    sqlx::query_as::<_, FiatTransaction>(&format!(
+    let sql = AssertSqlSafe(format!(
         "INSERT INTO fiat_transaction
             (user_id, provider, external_provider_id, idempotency_key, amount, currency_code)
          VALUES ($1, $2, $3, $4, $5, $6)
          ON CONFLICT ON CONSTRAINT uq_fiat_user_idempotency DO NOTHING
          RETURNING {COLS}"
-    ))
+    ));
+
+    sqlx::query_as::<_, FiatTransaction>(sql)
     .bind(user_id)
     .bind(provider)
     .bind(external_id)
@@ -40,9 +42,11 @@ pub async fn find_by_idempotency_key(
     user_id: Uuid,
     key: &str,
 ) -> sqlx::Result<Option<FiatTransaction>> {
-    sqlx::query_as::<_, FiatTransaction>(&format!(
+    let sql = AssertSqlSafe(format!(
         "SELECT {COLS} FROM fiat_transaction WHERE user_id = $1 AND idempotency_key = $2"
-    ))
+    ));
+
+    sqlx::query_as::<_, FiatTransaction>(sql)
     .bind(user_id)
     .bind(key)
     .fetch_optional(conn)
@@ -54,9 +58,11 @@ pub async fn find_by_external_id(
     provider: &str,
     external_id: &str,
 ) -> sqlx::Result<Option<FiatTransaction>> {
-    sqlx::query_as::<_, FiatTransaction>(&format!(
+    let sql = AssertSqlSafe(format!(
         "SELECT {COLS} FROM fiat_transaction WHERE provider = $1 AND external_provider_id = $2"
-    ))
+    ));
+
+    sqlx::query_as::<_, FiatTransaction>(sql)
     .bind(provider)
     .bind(external_id)
     .fetch_optional(conn)
@@ -69,12 +75,14 @@ pub async fn list_deposits(
     before: Option<DateTime<Utc>>,
     limit: i64,
 ) -> sqlx::Result<Vec<FiatTransaction>> {
-    sqlx::query_as::<_, FiatTransaction>(&format!(
+    let sql = AssertSqlSafe(format!(
         "SELECT {COLS} FROM fiat_transaction
          WHERE user_id = $1 AND ($2::timestamptz IS NULL OR created_at < $2)
          ORDER BY created_at DESC, id DESC
          LIMIT $3"
-    ))
+    ));
+
+    sqlx::query_as::<_, FiatTransaction>(sql)
     .bind(user_id)
     .bind(before)
     .bind(limit)

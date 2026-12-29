@@ -47,7 +47,7 @@ async fn tick(s: &AppState) -> Result<(), AppError> {
 /// reorgs (a tx re-included in a new block gets its block updated) and catches deposits that
 /// landed right after an address was created. Re-scans are idempotent thanks to the upsert.
 async fn scan(s: &AppState, head: i64) -> Result<(), AppError> {
-    let mut conn = s.pool.acquire().await?;
+    let mut conn = s.postgres.acquire().await?;
 
     let last = match repo::get_cursor(&mut conn, CHAIN_ETHEREUM).await? {
         Some(c) => c,
@@ -122,7 +122,7 @@ async fn scan(s: &AppState, head: i64) -> Result<(), AppError> {
 
 /// Advance every unfinished deposit as far as it can go.
 async fn confirm_and_credit(s: &AppState, head: i64) -> Result<(), AppError> {
-    let mut conn = s.pool.acquire().await?;
+    let mut conn = s.postgres.acquire().await?;
     let pending = repo::list_pending(&mut conn, CHAIN_ETHEREUM).await?;
 
     for d in pending {
